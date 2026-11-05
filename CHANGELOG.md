@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+5.2.1 (2026-11-05)
+-------------------
+* [BUG] #24 - fix missing access checks when downloading and previewing files
+
 5.2.0 (2026-06-10)
 -------------------
 * Moodle 5.2.0 compatible version

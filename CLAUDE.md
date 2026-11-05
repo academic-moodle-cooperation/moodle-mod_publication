@@ -5,8 +5,8 @@
 **mod_publication** ("Student Folder" / "Studierendenordner") is a Moodle activity module for **collecting and publishing student files and online texts** to everyone in a course. Files either get uploaded directly by students or are imported from an existing `mod_assign` activity. Publication of each file can be gated behind teacher approval and/or student (owner) approval, with a group-approval variant for team submissions.
 
 - **Component**: `mod_publication`
-- **Version**: v5.1.1 (`2026011401`), `MATURITY_STABLE`
-- **Requires**: Moodle 5.1+ (`2025100600`)
+- **Version**: v5.2.1 (`2026110500`), `MATURITY_STABLE`
+- **Requires**: Moodle 5.2+ (`2026042000`)
 - **Authors**: Hannes Laimer, Philipp Hager, Andreas Windbichler, Simeon Naydenov, Clemens Marx
 - **Copyright**: Academic Moodle Cooperation (AMC)
 - **License**: GNU GPL v3+
@@ -92,7 +92,13 @@ Two notification kinds: `PUBLICATION_NOTIFY_STATUSCHANGE` (`'status'`) and `PUBL
 
 ## File Areas
 
-Only one file area: **`attachment`** (in component `mod_publication`). `mod_publication_pluginfile()` serves it and gates on `mod/publication:view`.
+Only one file area: **`attachment`** (in component `mod_publication`). `mod_publication_pluginfile()` serves it, gated on `mod/publication:view` **and** `publication::can_access_stored_file()`.
+
+**File access checks** (all in `locallib.php`) — every path that serves file content must go through them:
+- `get_accessible_file($fileid)` — used by `download_file()`; requires a `publication_file` row of *this* instance, a stored file in this instance's `attachment` area, and `:approve` or `has_filepermission()`. Throws `exception_file` otherwise.
+- `can_access_stored_file($file)` — used by pluginfile; online-text `/resources/` files have no row of their own and inherit the permission of the user's/group's `ONLINETEXT` row.
+- `export_onlinetext_for_preview()` (preview page + WS) applies the same check and returns `''` when denied.
+- Never pass a request-supplied file id straight to `get_file_by_id()`: always bind it to the instance first.
 
 ## Capabilities (`db/access.php`)
 
@@ -173,7 +179,7 @@ Site-wide defaults for new instances: `maxfiles`, `maxbytes`, `obtainteacherappr
 
 ## Tests
 
-- PHPUnit: `tests/allfilestable_test.php`, `tests/privacy_test.php`, generator in `tests/generator/lib.php`.
+- PHPUnit: `tests/allfilestable_test.php`, `tests/file_access_test.php`, `tests/privacy_test.php`, generator in `tests/generator/lib.php`.
 - Behat: `tests/behat/{publication,filesubmissions,overview_report}.feature`.
 - Test helper classes live under `classes/local/tests/` (`base`, `publication`).
 
