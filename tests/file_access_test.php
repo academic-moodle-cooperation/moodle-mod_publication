@@ -28,6 +28,7 @@ use mod_publication\local\tests\base;
 use context_user;
 use moodle_exception;
 use publication;
+use stdClass;
 use stored_file;
 
 defined('MOODLE_INTERNAL') || die();
@@ -59,8 +60,7 @@ final class file_access_test extends base {
     public function test_file_of_other_course_is_rejected(): void {
         $publication = $this->create_instance();
 
-        $othercourse = self::getDataGenerator()->create_course();
-        $otherpublication = self::getDataGenerator()->create_module('publication', ['course' => $othercourse->id]);
+        $otherpublication = $this->create_publication_in_other_course();
         $owner = self::getDataGenerator()->create_user();
         $fileid = $this->get_fileid($this->create_upload($owner->id, $otherpublication->id, 'foreign.txt', 'foreign'));
 
@@ -152,8 +152,7 @@ final class file_access_test extends base {
             'filename' => 'unrecorded.txt',
         ], 'unrecorded');
 
-        $othercourse = self::getDataGenerator()->create_course();
-        $otherpublication = self::getDataGenerator()->create_module('publication', ['course' => $othercourse->id]);
+        $otherpublication = $this->create_publication_in_other_course();
         $foreignpubfileid = $this->create_upload($this->students[0]->id, $otherpublication->id, 'foreign.txt', 'foreign');
         $foreign = $fs->get_file_by_id($this->get_fileid($foreignpubfileid));
 
@@ -214,6 +213,23 @@ final class file_access_test extends base {
             'mode' => PUBLICATION_MODE_IMPORT,
             'importfrom' => $assign->id,
         ]);
+    }
+
+    /**
+     * Creates a publication instance in a new course as admin and switches back to the current user.
+     *
+     * @return stdClass
+     */
+    protected function create_publication_in_other_course(): stdClass {
+        global $USER;
+
+        $userid = $USER->id;
+        self::setAdminUser();
+        $othercourse = self::getDataGenerator()->create_course();
+        $otherpublication = self::getDataGenerator()->create_module('publication', ['course' => $othercourse->id]);
+        self::setUser($userid);
+
+        return $otherpublication;
     }
 
     /**
