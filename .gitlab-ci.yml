@@ -15,5 +15,5 @@ workflow:
 
 include:
   - component: $CI_SERVER_FQDN/amc/components/moodle/moodle-plugin-ci@5.1
-  - component: $CI_SERVER_FQDN/amc/components/moodle/moodle-devil-app@5.1
+  - component: $CI_SERVER_FQDN/amc/components/moodle/moodle-review-app@5.1
 
