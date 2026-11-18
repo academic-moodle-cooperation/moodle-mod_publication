@@ -139,7 +139,7 @@ final class file_access_test extends base {
     public function test_stored_file_access_for_onlinetext_and_resources(): void {
         global $DB;
 
-        $publication = $this->create_instance(['mode' => PUBLICATION_MODE_IMPORT]);
+        $publication = $this->create_import_instance();
         [$pubfileid, $onlinetext, $resource] = $this->create_onlinetext($publication, $this->students[0]->id, 'text');
 
         $fs = get_file_storage();
@@ -181,7 +181,7 @@ final class file_access_test extends base {
     public function test_onlinetext_preview_respects_approval(): void {
         global $DB;
 
-        $publication = $this->create_instance(['mode' => PUBLICATION_MODE_IMPORT]);
+        $publication = $this->create_import_instance();
         $ownerid = $this->students[0]->id;
         [$pubfileid] = $this->create_onlinetext($publication, $ownerid, '<html><body><p>Previewtext</p></body></html>');
         $instanceid = $publication->get_instance()->id;
@@ -200,6 +200,20 @@ final class file_access_test extends base {
             'Previewtext',
             publication::export_onlinetext_for_preview($ownerid, $instanceid, $contextid)
         );
+    }
+
+    /**
+     * Creates a publication instance importing from an assignment in the test course.
+     *
+     * @return publication
+     */
+    protected function create_import_instance(): publication {
+        $assign = self::getDataGenerator()->get_plugin_generator('mod_assign')->create_instance(['course' => $this->course->id]);
+
+        return $this->create_instance([
+            'mode' => PUBLICATION_MODE_IMPORT,
+            'importfrom' => $assign->id,
+        ]);
     }
 
     /**
