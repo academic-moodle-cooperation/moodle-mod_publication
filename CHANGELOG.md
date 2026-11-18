@@ -3,6 +3,10 @@ CHANGELOG
 
 
 
+5.0.4 (2026-11-18)
+-------------------
+* [BUG] #24 - fix missing access checks when downloading and previewing files
+
 5.0.3 (2026-07-15)
 -------------------
 * [BUG] #8763 -  add missing privacy strings

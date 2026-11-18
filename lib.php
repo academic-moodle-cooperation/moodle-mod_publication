@@ -351,7 +351,13 @@ function mod_publication_pluginfile($course, $cm, context $context, $filearea, $
 
     $fullpath = "/{$context->id}/mod_publication/$filearea/$itemid/$relativepath";
     $fs = get_file_storage();
-    if (!$file = $fs->get_file_by_hash(sha1($fullpath)) || $file->is_directory()) {
+    $file = $fs->get_file_by_hash(sha1($fullpath));
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+
+    $publication = new publication($cm, $course, $context);
+    if (!$publication->can_access_stored_file($file)) {
         return false;
     }
 
