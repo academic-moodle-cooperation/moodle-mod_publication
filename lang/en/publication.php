@@ -163,6 +163,7 @@ $string['completionupload'] = 'Student must upload a file';
 $string['completiondetail:upload'] = 'Upload a file';
 
 // Strings from the File mod_publication_grantextension_form.php
+$string['exception_file'] = 'You are not allowed to see this file';
 $string['extensionduedate'] = 'Extension due date';
 $string['extensionnotafterduedate'] = 'Extension date must be after the due date';
 $string['extensionnotafterfromdate'] = 'Extension date must be after the allow submissions from date';

@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+4.5.5 (2026-11-18)
+-------------------
+* [BUG] #23 - fix missing access checks when downloading and previewing files
+
 4.5.4 (2025-09-29)
 -------------------
 * [BUG] #8534 - fix incorrect usage of deprecated.txt
