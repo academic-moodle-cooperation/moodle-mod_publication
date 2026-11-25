@@ -26,7 +26,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__.'/locallib.php');
+require_once(__DIR__ . '/locallib.php');
 
 /**
  * Adds a new publication instance
@@ -225,11 +225,9 @@ function publication_reset_userdata($data) {
     $status = [];
 
     if (isset($data->reset_publication_userdata)) {
-
         $publications = $DB->get_records('publication', ['course' => $data->courseid]);
 
         foreach ($publications as $publication) {
-
             $DB->delete_records('publication_extduedates', ['publication' => $publication->id]);
 
             $filerecords = $DB->get_records('publication_file', ['publication' => $publication->id]);
@@ -252,7 +250,6 @@ function publication_reset_userdata($data) {
     }
 
     return $status;
-
 }
 
 
@@ -294,12 +291,15 @@ function publication_extend_settings_navigation(settings_navigation $settings, n
     if (has_capability('mod/publication:addinstance', $settings->get_page()->cm->context)) {
         $url = new moodle_url('/mod/publication/view.php', ['id' => $settings->get_page()->cm->id, 'allfilespage' => '1']);
 
-        $node = navigation_node::create(get_string('allfiles', 'publication'),
+        $node = navigation_node::create(
+            get_string('allfiles', 'publication'),
             $url,
-            navigation_node::TYPE_SETTING, null, 'mod_publication_allfiles');
+            navigation_node::TYPE_SETTING,
+            null,
+            'mod_publication_allfiles'
+        );
         $navref->add_node($node, $beforekey);
     }
-
 
     if (has_capability('mod/publication:manageoverrides', $settings->get_page()->cm->context)) {
         $publication = new publication($cm, $course, $context);
@@ -307,14 +307,16 @@ function publication_extend_settings_navigation(settings_navigation $settings, n
         if ($mode != PUBLICATION_MODE_ASSIGN_TEAMSUBMISSION || true) {
             $url = new moodle_url('/mod/publication/overrides.php', ['id' => $settings->get_page()->cm->id]);
 
-            $node = navigation_node::create(get_string('overrides', 'assign'),
+            $node = navigation_node::create(
+                get_string('overrides', 'assign'),
                 $url,
-                navigation_node::TYPE_SETTING, null, 'mod_publication_useroverrides');
+                navigation_node::TYPE_SETTING,
+                null,
+                'mod_publication_useroverrides'
+            );
             $navref->add_node($node, $beforekey);
         }
     }
-
-
 }
 
 /**
@@ -368,8 +370,8 @@ function mod_publication_pluginfile($course, $cm, context $context, $filearea, $
 /**
  * Callback for block_myoverview which will decide whether it will be shown in the overview
  *
- * @param event
- * @param factory
+ * @param calendar_event $event
+ * @param \core_calendar\action_factory $factory
  */
 function mod_publication_core_calendar_provide_event_action(calendar_event $event, \core_calendar\action_factory $factory) {
     global $CFG, $USER, $DB;
@@ -379,9 +381,9 @@ function mod_publication_core_calendar_provide_event_action(calendar_event $even
     $courseinstance = get_fast_modinfo($event->courseid)->instances['publication'][$event->instance];
     $instance = new publication($courseinstance);
 
-    // Only show this instance if it's open
+    // Only show this instance if it's open.
     if ($instance->is_open()) {
-        // Also don't show this instance when the user already uploaded one or more files
+        // Also don't show this instance when the user already uploaded one or more files.
         $files = $DB->count_records('publication_file', ['publication' => $event->instance, 'userid' => $USER->id]);
 
         if ($files >= 1) {
@@ -389,9 +391,9 @@ function mod_publication_core_calendar_provide_event_action(calendar_event $even
         }
 
         return $factory->create_instance(
-            get_string('add_uploads', 'publication'), // Name of the action button
-            new \moodle_url('/mod/publication/view.php', ['id' => $courseinstance->id]), // URL of the instance
-            1, // Count of necessary actions
+            get_string('add_uploads', 'publication'), // Name of the action button.
+            new \moodle_url('/mod/publication/view.php', ['id' => $courseinstance->id]), // URL of the instance.
+            1, // Count of necessary actions.
             true // Whether the user can take action on this folder.
         );
     }
@@ -406,8 +408,10 @@ function mod_publication_core_calendar_provide_event_action(calendar_event $even
  */
 function mod_publication_get_completion_active_rule_descriptions($cm) {
     // Values will be present in cm_info, and we assume these are up to date.
-    if (empty($cm->customdata['customcompletionrules'])
-        || $cm->completion != COMPLETION_TRACKING_AUTOMATIC) {
+    if (
+        empty($cm->customdata['customcompletionrules'])
+        || $cm->completion != COMPLETION_TRACKING_AUTOMATIC
+    ) {
         return [];
     }
 
@@ -425,4 +429,3 @@ function mod_publication_get_completion_active_rule_descriptions($cm) {
     }
     return $descriptions;
 }
-

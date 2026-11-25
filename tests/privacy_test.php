@@ -23,8 +23,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_publication\local\tests;
+namespace mod_publication;
 
+use mod_publication\local\tests\base;
 use mod_publication\privacy\provider;
 use context_module;
 use stdClass;
@@ -37,11 +38,12 @@ require_once($CFG->dirroot . '/mod/publication/locallib.php');
 /**
  * Unit Tests for mod/publication's privacy providers! TODO: finish these unit tests here!
  *
- * @copyright  2019 Academic Moodle Cooperation https://www.academic-moodle-cooperation.org/
- * @author Philipp Hager <philipp.hager@tuwien.ac.at> strongly based on mod_assign's privacy unit tests!
+ * @author     Philipp Hager
+ * @copyright  2019 Academic Moodle Cooperation {@link http://www.academic-moodle-cooperation.org}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_publication\privacy\provider
  */
-class privacy_testcase extends base {
+final class privacy_test extends base {
     /** @var stdClass */
     private $course1;
     /** @var stdClass */
@@ -62,23 +64,23 @@ class privacy_testcase extends base {
     private $user3;
     /** @var stdClass */
     private $teacher1;
-    /** @var publication */
+    /** @var \publication */
     private $pubupload;
-    /** @var publication */
+    /** @var \publication */
     private $pubupload2;
     /** @var \testable_assign */
     private $assign;
     /** @var \testable_assign */
     private $assign2;
-    /** @var publication */
+    /** @var \publication */
     private $pubimport;
     /** @var \testable_assign */
     private $teamassign;
     /** @var \testable_assign */
     private $teamassign2;
-    /** @var publication */
+    /** @var \publication */
     private $pubteamimport;
-    /** @var publication */
+    /** @var \publication */
     private $pubteamimport2;
 
     /**
@@ -186,7 +188,7 @@ class privacy_testcase extends base {
      * @throws \dml_exception
      * @throws \moodle_exception
      */
-    public function test_get_contexts_for_userid() {
+    public function test_get_contexts_for_userid(): void {
         // The user will be in these contexts.
         $usercontextids = [
             $this->pubimport->get_context()->id,
@@ -197,12 +199,20 @@ class privacy_testcase extends base {
         // User 1 submits to assign1 and teamassign1 and uploads in pubupload1!
         $this->add_submission($this->user1, $this->assign, 'Textsubmission in assign1 by user1!', true);
         $this->add_submission($this->user1, $this->teamassign, 'Textsubmission in teamassign1 by user1!', true);
-        $this->create_upload($this->user1->id, $this->pubupload->get_instance()->id, 'upload-no-1.txt',
-                'THis is the first upload here!');
+        $this->create_upload(
+            $this->user1->id,
+            $this->pubupload->get_instance()->id,
+            'upload-no-1.txt',
+            'THis is the first upload here!'
+        );
         // User 3 also submits to general assign & uploads in general publication!
         $this->add_submission($this->user3, $this->assign2, 'Textsubmission for assign2 by user3!', true);
-        $this->create_upload($this->user3->id, $this->pubupload2->get_instance()->id, 'upload-no-2.txt',
-                'This is another upload in another publication');
+        $this->create_upload(
+            $this->user3->id,
+            $this->pubupload2->get_instance()->id,
+            'upload-no-2.txt',
+            'This is another upload in another publication'
+        );
 
         // Then we check, if user 1 appears only in pubimport1, pubupload1 and pubteamimport1!
         $contextlist = provider::get_contexts_for_userid($this->user1->id);
@@ -212,8 +222,11 @@ class privacy_testcase extends base {
         $this->assertEmpty(array_diff($usercontextids, $contextlist->get_contextids()));
 
         // User 3 is in a group with user 1 and submits to teamassign2!
-        $this->add_submission($this->user3, $this->teamassign2,
-                'Another text submission, but this time valid for the whole group!');
+        $this->add_submission(
+            $this->user3,
+            $this->teamassign2,
+            'Another text submission, but this time valid for the whole group!'
+        );
 
         // Now user 1 is also in pubteamimport2!
         $usercontextids[] = $this->pubteamimport2->get_context()->id;
@@ -233,12 +246,16 @@ class privacy_testcase extends base {
      * @throws \dml_exception
      * @throws \moodle_exception
      */
-    public function test_get_users_in_context() {
+    public function test_get_users_in_context(): void {
         // User 1 submits to assign1 and teamassign1 and uploads in pubupload1!
         $this->add_submission($this->user1, $this->assign, 'Textsubmission in assign1 by user1!', true);
         $this->add_submission($this->user1, $this->teamassign, 'Textsubmission in teamassign1 by user1!', true);
-        $this->create_upload($this->user1->id, $this->pubupload->get_instance()->id, 'upload-no-1.txt',
-                'This is the first upload here!');
+        $this->create_upload(
+            $this->user1->id,
+            $this->pubupload->get_instance()->id,
+            'upload-no-1.txt',
+            'This is the first upload here!'
+        );
 
         $uploadcm = get_coursemodule_from_instance('publication', $this->pubupload->get_instance()->id);
         $uploadctx = context_module::instance($uploadcm->id);
@@ -282,40 +299,40 @@ class privacy_testcase extends base {
     /**
      * Test that a student with multiple submissions and grades is returned with the correct data.
      */
-    public function test_export_user_data_student() {
+    public function test_export_user_data_student(): never {
         // Stop here and mark this test as incomplete.
         self::markTestIncomplete(
-                'This test has not been implemented yet.'
+            'This test has not been implemented yet.'
         );
     }
 
     /**
      * Tests the data returned for a teacher.
      */
-    public function test_export_user_data_teacher() {
+    public function test_export_user_data_teacher(): never {
         // Stop here and mark this test as incomplete.
         self::markTestIncomplete(
-                'This test has not been implemented yet.'
+            'This test has not been implemented yet.'
         );
     }
 
     /**
      * A test for deleting all user data for a given context.
      */
-    public function test_delete_data_for_all_users_in_context() {
+    public function test_delete_data_for_all_users_in_context(): never {
         // Stop here and mark this test as incomplete.
         self::markTestIncomplete(
-                'This test has not been implemented yet.'
+            'This test has not been implemented yet.'
         );
     }
 
     /**
      * A test for deleting all user data for one user.
      */
-    public function test_delete_data_for_user() {
+    public function test_delete_data_for_user(): never {
         // Stop here and mark this test as incomplete.
         self::markTestIncomplete(
-                'This test has not been implemented yet.'
+            'This test has not been implemented yet.'
         );
     }
 
@@ -326,7 +343,7 @@ class privacy_testcase extends base {
      * @throws \dml_exception
      * @throws \moodle_exception
      */
-    public function test_delete_data_for_users() {
+    public function test_delete_data_for_users(): void {
         global $DB;
 
         // User 1 submits to assign1 and teamassign1 and uploads in pubupload1!
@@ -334,37 +351,60 @@ class privacy_testcase extends base {
         $this->add_submission($this->user2, $this->assign, 'Textsubmission in assign1 by user2!', true);
         $this->add_submission($this->user1, $this->teamassign, 'Textsubmission in teamassign1 by user1!', true);
         $this->add_submission($this->user2, $this->teamassign, 'Textsubmission in teamassign1 by user2!', true);
-        $this->create_upload($this->user1->id, $this->pubupload->get_instance()->id, 'upload-no-1.txt',
-                'This is the first upload here!');
-        $this->create_upload($this->user2->id, $this->pubupload->get_instance()->id, 'upload-no-2.txt',
-                'This is the second upload here!');
+        $this->create_upload(
+            $this->user1->id,
+            $this->pubupload->get_instance()->id,
+            'upload-no-1.txt',
+            'This is the first upload here!'
+        );
+        $this->create_upload(
+            $this->user2->id,
+            $this->pubupload->get_instance()->id,
+            'upload-no-2.txt',
+            'This is the second upload here!'
+        );
 
         // Test for the data to be in place!
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubimport->get_instance()->id]));
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubteamimport->get_instance()->id]));
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubupload->get_instance()->id]));
 
-        $userlist = new \core_privacy\local\request\approved_userlist($this->pubimport->get_context(), 'publication',
-                [$this->user1->id]);
+        $userlist = new \core_privacy\local\request\approved_userlist(
+            $this->pubimport->get_context(),
+            'publication',
+            [$this->user1->id]
+        );
         provider::delete_data_for_users($userlist);
         self::assertEquals(1, $DB->count_records('publication_file', ['publication' => $this->pubimport->get_instance()->id]));
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubteamimport->get_instance()->id]));
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubupload->get_instance()->id]));
-        $userlist = new \core_privacy\local\request\approved_userlist($this->pubupload->get_context(), 'publication',
-                [$this->user1->id]);
+        $userlist = new \core_privacy\local\request\approved_userlist(
+            $this->pubupload->get_context(),
+            'publication',
+            [$this->user1->id]
+        );
         provider::delete_data_for_users($userlist);
         self::assertEquals(1, $DB->count_records('publication_file', ['publication' => $this->pubimport->get_instance()->id]));
         self::assertEquals(2, $DB->count_records('publication_file', ['publication' => $this->pubteamimport->get_instance()->id]));
         self::assertEquals(1, $DB->count_records('publication_file', ['publication' => $this->pubupload->get_instance()->id]));
 
-        $userlist = new \core_privacy\local\request\approved_userlist($this->pubteamimport->get_context(), 'publication',
-                [$this->user1->id, $this->user2->id, $this->user3->id]);
+        $userlist = new \core_privacy\local\request\approved_userlist(
+            $this->pubteamimport->get_context(),
+            'publication',
+            [$this->user1->id, $this->user2->id, $this->user3->id]
+        );
         provider::delete_data_for_users($userlist);
-        $userlist = new \core_privacy\local\request\approved_userlist($this->pubupload->get_context(), 'publication',
-                [$this->user1->id, $this->user2->id, $this->user3->id]);
+        $userlist = new \core_privacy\local\request\approved_userlist(
+            $this->pubupload->get_context(),
+            'publication',
+            [$this->user1->id, $this->user2->id, $this->user3->id]
+        );
         provider::delete_data_for_users($userlist);
-        $userlist = new \core_privacy\local\request\approved_userlist($this->pubimport->get_context(), 'publication',
-                [$this->user1->id, $this->user2->id, $this->user3->id]);
+        $userlist = new \core_privacy\local\request\approved_userlist(
+            $this->pubimport->get_context(),
+            'publication',
+            [$this->user1->id, $this->user2->id, $this->user3->id]
+        );
         provider::delete_data_for_users($userlist);
 
         self::assertEquals(0, $DB->count_records('publication_file', ['publication' => $this->pubimport->get_instance()->id]));

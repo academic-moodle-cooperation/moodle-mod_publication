@@ -24,7 +24,6 @@
  */
 
 namespace mod_publication\event;
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * A file was deleted for this event
@@ -53,12 +52,12 @@ class publication_file_deleted extends \core\event\base {
      */
     public static function create_from_object(\stdClass $cm, $do) {
         // Trigger overview event.
-        $event = self::create(array(
+        $event = self::create([
             'objectid'      => $do->id,
             'context'       => \context_module::instance($cm->id),
             'relateduserid' => $do->userid,
-            'other'         => (Array)$do,
-        ));
+            'other'         => (array)$do,
+        ]);
         return $event;
     }
     // You might need to override get_url() and get_legacy_log_data() if view mode needs to be stored as well.
@@ -68,8 +67,8 @@ class publication_file_deleted extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '".$this->data['other']['userid']."' deleted a file with id '".$this->data['other']['id'].
-            "' in publication with id '".$this->data['other']['publication']."'";
+        return "The user with id '" . $this->data['other']['userid'] . "' deleted a file with id '" . $this->data['other']['id'] .
+            "' in publication with id '" . $this->data['other']['publication'] . "'";
     }
 
     /**
@@ -88,7 +87,7 @@ class publication_file_deleted extends \core\event\base {
      */
     public function get_url() {
         $moduleid = get_coursemodule_from_instance('publication', $this->data['other']['publication'])->id;
-        return new \moodle_url("/mod/publication/view.php", array('id'  => $moduleid));
+        return new \moodle_url("/mod/publication/view.php", ['id'  => $moduleid]);
     }
 
     /**
