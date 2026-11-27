@@ -42,9 +42,9 @@ require_once($CFG->dirroot . '/mod/publication/locallib.php'); // Include the co
  * @author    Philipp Hager
  * @copyright 2017 Academic Moodle Cooperation {@link http://www.academic-moodle-cooperation.org}
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers    \mod_publication\publication::get_allfilestable
- * @covers    \mod_publication\publication::display_allfilesform
- * @covers    \mod_publication\publication::importfiles
+ * @covers    \publication::get_allfilestable
+ * @covers    \publication::display_allfilesform
+ * @covers    \publication::importfiles
  */
 final class allfilestable_test extends base {
     /*

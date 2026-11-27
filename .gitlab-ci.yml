@@ -14,5 +14,5 @@ workflow:
     - when: always
 
 include:
-  - component: $CI_SERVER_FQDN/amc/moodle/moodle-ci/moodle-plugin-ci@5.0
-  - component: $CI_SERVER_FQDN/amc/moodle/moodle-ci/moodle-devil-app@5.0
+  - component: $CI_SERVER_FQDN/amc/components/moodle/moodle-plugin-ci@5.0
+  - component: $CI_SERVER_FQDN/amc/components/moodle/moodle-review-app@5.0
