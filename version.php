@@ -28,8 +28,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version  = 2026011402;
+$plugin->version  = 2026011403;
 $plugin->requires = 2025100600;
 $plugin->component = 'mod_publication';
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release  = "v5.1.2";
+$plugin->release  = "v5.1.3";

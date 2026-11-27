@@ -989,75 +989,132 @@ class publication {
     }
 
     /**
+     * Checks if the current user may access the content of a publication_file record of this instance.
+     *
+     * @param stdClass|false $pubfile publication_file record
+     * @return bool
+     */
+    protected function can_access_pubfile($pubfile) {
+        global $USER;
+
+        if (empty($pubfile) || $pubfile->publication != $this->get_instance()->id) {
+            return false;
+        }
+
+        return has_capability('mod/publication:approve', $this->get_context())
+            || $this->has_filepermission($pubfile->fileid, $USER->id);
+    }
+
+    /**
+     * Checks if a stored file lives in this instance's attachment file area.
+     *
+     * @param stored_file $file
+     * @return bool
+     */
+    protected function is_instance_attachment(stored_file $file) {
+        return $file->get_contextid() == $this->get_context()->id
+            && $file->get_component() === 'mod_publication'
+            && $file->get_filearea() === 'attachment';
+    }
+
+    /**
+     * Returns the publication_file record and stored file for a file of this instance the current user may access.
+     *
+     * @param int $fileid ID of the stored file (publication_file.fileid)
+     * @return array [stdClass publication_file record, stored_file file]
+     * @throws moodle_exception if the file doesn't belong to this instance or the user may not access it
+     */
+    public function get_accessible_file($fileid) {
+        global $DB;
+
+        $pubfile = $DB->get_record('publication_file', ['publication' => $this->get_instance()->id, 'fileid' => $fileid]);
+        $file = $pubfile ? get_file_storage()->get_file_by_id($pubfile->fileid) : false;
+
+        if (!$file || !$this->is_instance_attachment($file) || !$this->can_access_pubfile($pubfile)) {
+            throw new \moodle_exception('exception_file', 'mod_publication');
+        }
+
+        return [$pubfile, $file];
+    }
+
+    /**
+     * Checks if the current user may access a stored file requested via pluginfile.php.
+     *
+     * @param stored_file $file
+     * @return bool
+     */
+    public function can_access_stored_file(stored_file $file) {
+        global $DB;
+
+        if (!$this->is_instance_attachment($file)) {
+            return false;
+        }
+
+        $pubfile = $DB->get_record('publication_file', ['publication' => $this->get_instance()->id, 'fileid' => $file->get_id()]);
+        if (!$pubfile && str_starts_with($file->get_filepath(), '/resources/')) {
+            // Online text resources have no record of their own, they share the online text's permissions.
+            $pubfile = $DB->get_record('publication_file', [
+                'publication' => $this->get_instance()->id,
+                'userid' => $file->get_itemid(),
+                'type' => PUBLICATION_MODE_ONLINETEXT,
+            ], '*', IGNORE_MULTIPLE);
+        }
+
+        return $this->can_access_pubfile($pubfile);
+    }
+
+    /**
      * Download a single file, returns file content and terminated script.
      *
      * @param int $fileid ID of the submitted file in filespace
      */
     public function download_file($fileid) {
-        global $DB, $USER;
+        global $DB;
 
-        $conditions = [];
-        $conditions['publication'] = $this->get_instance()->id;
-        $conditions['fileid'] = $fileid;
-        $record = $DB->get_record('publication_file', $conditions);
+        [$record, $file] = $this->get_accessible_file($fileid);
 
-        $allowed = false;
+        $fs = get_file_storage();
+        $itemid = $file->get_itemid();
+        if ($record->type == PUBLICATION_MODE_ONLINETEXT) {
+            global $CFG;
 
-        if (has_capability('mod/publication:approve', $this->get_context())) {
-            // Teachers has to see the files to know if they can allow them.
-            $allowed = true;
-        } else if ($this->has_filepermission($fileid, $USER->id)) {
-            // File is publicly viewable or is owned by the user.
-            $allowed = true;
-        }
-
-        if ($allowed) {
-            $fs = get_file_storage();
-            $file = $fs->get_file_by_id($fileid);
-            $itemid = $file->get_itemid();
-            if ($record->type == PUBLICATION_MODE_ONLINETEXT) {
-                global $CFG;
-
-                if ($this->get_instance()->importfrom == -1) {
-                    $teamsubmission = false;
-                } else {
-                    $teamsubmission = $this->teamsubmission;
-                }
-                if (!$teamsubmission) {
-                    // Get user firstname/lastname.
-                    $auser = $DB->get_record('user', ['id' => $itemid]);
-                    $itemname = str_replace(' ', '_', fullname($auser)) . '_';
-                } else {
-                    if (empty($itemid)) {
-                        $itemname = get_string('defaultteam', 'assign') . '_';
-                    } else {
-                        $itemname = $DB->get_field('groups', 'name', ['id' => $itemid]) . '_';
-                    }
-                }
-
-                // Create path for new zip file.
-                // Zip files.
-                $filename = $itemname . $file->get_filename();
-                $zipname = str_replace('.html', '.zip', $filename);
-                $zipper = new zip_packer();
-                $filesforzipping = [];
-                $this->add_onlinetext_to_zipfiles($filesforzipping, $file, '', $filename, $fs);
-                if (count($filesforzipping) == 1) {
-                    // We can send the file directly, if it has no resources!
-                    send_file($file, $filename, 'default', 0, false, true, $file->get_mimetype(), false);
-                } else {
-                    $zipfile = tempnam($CFG->dataroot . '/temp/', 'publication_');
-                    if ($zipper->archive_to_pathname($filesforzipping, $zipfile)) {
-                        send_temp_file($zipfile, $zipname); // Send file and delete after sending.
-                    }
-                }
+            if ($this->get_instance()->importfrom == -1) {
+                $teamsubmission = false;
             } else {
-                send_file($file, $file->get_filename(), 'default', 0, false, true, $file->get_mimetype(), false);
+                $teamsubmission = $this->teamsubmission;
             }
-            die();
+            if (!$teamsubmission) {
+                // Get user firstname/lastname.
+                $auser = $DB->get_record('user', ['id' => $itemid]);
+                $itemname = str_replace(' ', '_', fullname($auser)) . '_';
+            } else {
+                if (empty($itemid)) {
+                    $itemname = get_string('defaultteam', 'assign') . '_';
+                } else {
+                    $itemname = $DB->get_field('groups', 'name', ['id' => $itemid]) . '_';
+                }
+            }
+
+            // Create path for new zip file.
+            // Zip files.
+            $filename = $itemname . $file->get_filename();
+            $zipname = str_replace('.html', '.zip', $filename);
+            $zipper = new zip_packer();
+            $filesforzipping = [];
+            $this->add_onlinetext_to_zipfiles($filesforzipping, $file, '', $filename, $fs);
+            if (count($filesforzipping) == 1) {
+                // We can send the file directly, if it has no resources!
+                send_file($file, $filename, 'default', 0, false, true, $file->get_mimetype(), false);
+            } else {
+                $zipfile = tempnam($CFG->dataroot . '/temp/', 'publication_');
+                if ($zipper->archive_to_pathname($filesforzipping, $zipfile)) {
+                    send_temp_file($zipfile, $zipname); // Send file and delete after sending.
+                }
+            }
         } else {
-            throw new \moodle_exception(get_string('exception_file', 'publication'), 'mod_publication');
+            send_file($file, $file->get_filename(), 'default', 0, false, true, $file->get_mimetype(), false);
         }
+        die();
     }
 
     /**
@@ -1996,8 +2053,17 @@ class publication {
             return '';
         }
 
+        $cm = get_coursemodule_from_instance('publication', $publicationid, 0, false, MUST_EXIST);
+        $publication = new publication($cm);
+        if ($publication->get_context()->id != $contextid || !$publication->can_access_pubfile($pubfile)) {
+            return '';
+        }
+
         $fs = get_file_storage();
         $file = $fs->get_file_by_id($pubfile->fileid);
+        if (!$file || !$publication->is_instance_attachment($file)) {
+            return '';
+        }
         $content = $file->get_content();
 
         // Correct ressources filepaths for onine-view!

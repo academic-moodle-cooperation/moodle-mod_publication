@@ -357,6 +357,11 @@ function mod_publication_pluginfile($course, $cm, context $context, $filearea, $
         return false;
     }
 
+    $publication = new publication($cm, $course, $context);
+    if (!$publication->can_access_stored_file($file)) {
+        return false;
+    }
+
     send_stored_file($file, 0, 0, true, $options);
 
     // Wont be reached!
