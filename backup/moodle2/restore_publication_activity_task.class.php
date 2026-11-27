@@ -40,7 +40,6 @@ require_once($CFG->dirroot . '/mod/publication/backup/moodle2/restore_publicatio
  * @license       http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_publication_activity_task extends restore_activity_task {
-
     /**
      * Define (add) particular settings this activity can have.
      */
@@ -79,22 +78,25 @@ class restore_publication_activity_task extends restore_activity_task {
     public static function define_decode_rules() {
         $rules = [];
 
-        $rules[] = new restore_decode_rule('PUBLICATIONVIEWBYID',
-                '/mod/publication/view.php?id=$1',
-                'course_module');
-        $rules[] = new restore_decode_rule('PUBLICATIONINDEX',
-                '/mod/publication/index.php?id=$1',
-                'course_module');
+        $rules[] = new restore_decode_rule(
+            'PUBLICATIONVIEWBYID',
+            '/mod/publication/view.php?id=$1',
+            'course_module'
+        );
+        $rules[] = new restore_decode_rule(
+            'PUBLICATIONINDEX',
+            '/mod/publication/index.php?id=$1',
+            'course_module'
+        );
 
         return $rules;
-
     }
 
     /**
      * Define the restore log rules that will be applied
-     * by the {@link restore_logs_processor} when restoring
+     * by the {@see \restore_logs_processor} when restoring
      * assign logs. It must return one array
-     * of {@link restore_log_rule} objects.
+     * of {@see \restore_log_rule} objects.
      *
      * @return array of restore_log_rule
      */
@@ -110,9 +112,9 @@ class restore_publication_activity_task extends restore_activity_task {
 
     /**
      * Define the restore log rules that will be applied
-     * by the {@link restore_logs_processor} when restoring
+     * by the {@see \restore_logs_processor} when restoring
      * course logs. It must return one array
-     * of {@link restore_log_rule} objects
+     * of {@see \restore_log_rule} objects
      *
      * Note this rules are applied when restoring course logs
      * by the restore final task, but are defined here at
@@ -125,5 +127,4 @@ class restore_publication_activity_task extends restore_activity_task {
 
         return $rules;
     }
-
 }

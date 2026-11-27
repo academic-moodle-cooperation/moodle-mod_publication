@@ -24,8 +24,6 @@
  * @license       http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Class used to design mod_publications data structure to back up
  *
@@ -36,7 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license       http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_publication_activity_structure_step extends backup_activity_structure_step {
-
     /**
      * Define the structure for the publication activity
      *

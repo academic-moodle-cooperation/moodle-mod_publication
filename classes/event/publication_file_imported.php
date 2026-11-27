@@ -24,7 +24,6 @@
  */
 
 namespace mod_publication\event;
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * A file was deleted for this event
@@ -53,12 +52,12 @@ class publication_file_imported extends \core\event\base {
      */
     public static function file_added(\stdClass $cm, $do) {
         // Trigger overview event.
-        $event = self::create(array(
+        $event = self::create([
             'objectid'      => (int)$do->publication,
             'context'       => \context_module::instance($cm->id),
             'relateduserid' => $do->userid,
-            'other'         => (Array)$do,
-        ));
+            'other'         => (array)$do,
+        ]);
         return $event;
     }
     // You might need to override get_url() and get_legacy_log_data() if view mode needs to be stored as well.
@@ -68,9 +67,9 @@ class publication_file_imported extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The ".$this->data['other']['typ']." with id '".$this->data['relateduserid'].
-            "' added a file with id '".$this->data['other']['fileid'].
-            "' which was imported to publication with id '".$this->data['other']['publication']."'";
+        return "The " . $this->data['other']['typ'] . " with id '" . $this->data['relateduserid'] .
+            "' added a file with id '" . $this->data['other']['fileid'] .
+            "' which was imported to publication with id '" . $this->data['other']['publication'] . "'";
     }
 
     /**
@@ -89,7 +88,7 @@ class publication_file_imported extends \core\event\base {
      */
     public function get_url() {
         $moduleid = get_coursemodule_from_instance('publication', $this->data['other']['publication'])->id;
-        return new \moodle_url("/mod/publication/view.php", array('id'  => $moduleid));
+        return new \moodle_url("/mod/publication/view.php", ['id'  => $moduleid]);
     }
 
     /**

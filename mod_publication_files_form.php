@@ -133,10 +133,10 @@ class mod_publication_files_form extends moodleform {
             $approvalfromdate = $override->approvalfromdate > 0 ? userdate($override->approvalfromdate) : false;
             $approvaltodate = $override->approvaltodate > 0 ? userdate($override->approvaltodate) : false;
         } else {
-            $approvalfromdate = $publicationinstance->approvalfromdate > 0 ? userdate($publicationinstance->approvalfromdate) : false;
+            $approvalfromdate = $publicationinstance->approvalfromdate > 0 ?
+                userdate($publicationinstance->approvalfromdate) : false;
             $approvaltodate = $publicationinstance->approvaltodate > 0 ? userdate($publicationinstance->approvaltodate) : false;
         }
-
 
         if ($publicationinstance->duedate > 0 || ($override && $override->submissionoverride && $override->duedate > 0)) {
             if ($override && $override->submissionoverride && $override->duedate > 0) {
@@ -164,11 +164,11 @@ class mod_publication_files_form extends moodleform {
             'approvalfromdate' => $approvalfromdate,
             'approvaltodate' => $approvaltodate,
             'extensionduedate' => $extensionduedate,
-            'assign' => $publication->get_importlink(),
-            'myfilestitle' => $mode == PUBLICATION_MODE_ASSIGN_TEAMSUBMISSION ? get_string('mygroupfiles', 'publication') : get_string('myfiles', 'publication'),
+            'assign' => $publication->get_importlink_context(),
+            'myfilestitle' => $mode == PUBLICATION_MODE_ASSIGN_TEAMSUBMISSION ?
+                get_string('mygroupfiles', 'publication') : get_string('myfiles', 'publication'),
         ];
         $myfilestable = $OUTPUT->render_from_template('mod_publication/myfiles', $tablecontext);
-        $myfilestable = '<table class="table table-striped w-100">' . $myfilestable . '</table>';
         $mform->addElement('html', $myfilestable);
 
         // Display submit buttons if necessary.
@@ -178,10 +178,18 @@ class mod_publication_files_form extends moodleform {
 
                 $onclick = 'return confirm("' . get_string('savestudentapprovalwarning', 'publication') . '")';
 
-                $buttonarray[] = &$mform->createElement('submit', 'submitbutton',
-                    get_string('savechanges'), ['onClick' => $onclick]);
-                $buttonarray[] = &$mform->createElement('reset', 'resetbutton', get_string('revert'),
-                    ['class' => 'btn btn-secondary']);
+                $buttonarray[] = &$mform->createElement(
+                    'submit',
+                    'submitbutton',
+                    get_string('savechanges'),
+                    ['onClick' => $onclick]
+                );
+                $buttonarray[] = &$mform->createElement(
+                    'reset',
+                    'resetbutton',
+                    get_string('revert'),
+                    ['class' => 'btn btn-secondary']
+                );
 
                 $mform->addGroup($buttonarray, 'submitgrp', '', [' '], false);
             } else {
@@ -189,9 +197,10 @@ class mod_publication_files_form extends moodleform {
             }
         }
 
-
-        if ($publication->get_instance()->mode == PUBLICATION_MODE_UPLOAD
-            && has_capability('mod/publication:upload', $publication->get_context())) {
+        if (
+            $publication->get_instance()->mode == PUBLICATION_MODE_UPLOAD
+            && has_capability('mod/publication:upload', $publication->get_context())
+        ) {
             if ($publication->is_open()) {
                 $buttonarray = [];
 

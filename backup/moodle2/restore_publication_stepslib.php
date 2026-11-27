@@ -24,8 +24,6 @@
  * @license       http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Class performing all restore structure steps for mod_publication
  *
@@ -36,7 +34,6 @@ defined('MOODLE_INTERNAL') || die();
  * @license       http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_publication_activity_structure_step extends restore_activity_structure_step {
-
     /**
      * Define the structure of the restore workflow.
      *
@@ -51,17 +48,23 @@ class restore_publication_activity_structure_step extends restore_activity_struc
         // Define each element separated.
         $paths[] = new restore_path_element('publication', '/activity/publication');
         if ($userinfo) {
-            $files = new restore_path_element('publication_file',
-                    '/activity/publication/files/file');
+            $files = new restore_path_element(
+                'publication_file',
+                '/activity/publication/files/file'
+            );
             $paths[] = $files;
 
-            $extduedates = new restore_path_element('publication_extduedates',
-                    '/activity/publication/extduedates/extduedate');
+            $extduedates = new restore_path_element(
+                'publication_extduedates',
+                '/activity/publication/extduedates/extduedate'
+            );
 
             $paths[] = $extduedates;
 
-            $overrides = new restore_path_element('publication_overrides',
-                    '/activity/publication/overrides/override');
+            $overrides = new restore_path_element(
+                'publication_overrides',
+                '/activity/publication/overrides/override'
+            );
             $paths[] = $overrides;
         }
 
@@ -95,7 +98,6 @@ class restore_publication_activity_structure_step extends restore_activity_struc
         if ($data->approvaltodate != 0) {
             $data->approvaltodate = $this->apply_date_offset($data->approvaltodate);
         }
-
 
         // Delete importfrom after restore.
         $data->importfrom = -1;
@@ -246,6 +248,5 @@ class restore_publication_activity_structure_step extends restore_activity_struc
             $DB->update_record('files', $record);
         }
         $rs->close();
-
     }
 }

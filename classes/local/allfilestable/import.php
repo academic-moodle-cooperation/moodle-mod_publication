@@ -25,8 +25,6 @@
 
 namespace mod_publication\local\allfilestable;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Table showing all imported files
  *
@@ -42,6 +40,7 @@ class import extends base {
      * @param string $uniqueid a string identifying this table.Used as a key in session  vars.
      *                         It gets set automatically with the helper methods!
      * @param \publication $publication publication object
+     * @param string $filter filter for this table
      */
     public function __construct($uniqueid, \publication $publication, $filter) {
         global $PAGE;
@@ -60,7 +59,7 @@ class import extends base {
      * @return array Array with column names, column headers and help icons
      */
     public function get_columns() {
-        list($columns, $headers, $helpicons) = parent::get_columns();
+        [$columns, $headers, $helpicons] = parent::get_columns();
 
         if (has_capability('mod/publication:approve', $this->context) && $this->allfilespage) {
             if ($this->obtainstudentapproval) {
@@ -68,18 +67,6 @@ class import extends base {
                 $headers[] = get_string('studentapproval', 'publication');
                 $helpicons[] = new \help_icon('studentapproval', 'publication');
             }
-            /*
-            $columns[] = 'teacherapproval';
-            if ($this->publication->get_instance()->obtainstudentapproval) {
-                $headers[] = get_string('obtainstudentapproval', 'publication');
-            } else {
-                $headers[] = get_string('teacherapproval', 'publication');
-            }
-            $helpicons[] = new \help_icon('teacherapproval', 'publication');
-
-            $columns[] = 'visibleforstudents';
-            $headers[] = get_string('visibleforstudents', 'publication');
-            $helpicons[] = null;*/
             $columns[] = 'publicationstatus';
             $headers[] = get_string('publicationstatus', 'publication');
             $helpicons[] = new \help_icon('publicationstatus', 'publication');

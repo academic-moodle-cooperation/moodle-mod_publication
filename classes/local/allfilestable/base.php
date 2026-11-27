@@ -79,12 +79,15 @@ class base extends \table_sql {
     protected $options = [];
     /** @var int[] $users */
     protected $users = [];
+    /** @var string filter for this table */
     protected $filter = PUBLICATION_FILTER_NOFILTER;
+    /** @var bool flag for file submissions tab */
     protected $allfilespage = false;
-
+    /** @var bool whether teacher approval is required */
     protected $obtainteacherapproval;
+    /** @var bool whether student approval is required */
     protected $obtainstudentapproval;
-
+    /** @var int total files count */
     protected $totalfilescount = 0;
     /**
      * constructor
@@ -92,6 +95,7 @@ class base extends \table_sql {
      * @param string $uniqueid a string identifying this table.Used as a key in session  vars.
      *                         It gets set automatically with the helper methods!
      * @param \publication $publication publication object
+     * @param string $filter filter for this table
      */
     public function __construct($uniqueid, \publication $publication, $filter) {
         global $CFG, $OUTPUT;
@@ -115,7 +119,7 @@ class base extends \table_sql {
             $this->filter = $filter;
         }
 
-        list($columns, $headers, $helpicons) = $this->get_columns();
+        [$columns, $headers, $helpicons] = $this->get_columns();
         $this->define_columns($columns);
         $this->define_headers($headers);
         $this->define_help_for_headers($helpicons);
@@ -221,6 +225,11 @@ class base extends \table_sql {
         $this->users = $users;
     }
 
+    /**
+     * Get the number of records in the table
+     *
+     * @return int
+     */
     public function get_count() {
         global $DB;
         $grandtotal = $DB->count_records_sql($this->countsql, $this->countparams);
@@ -248,7 +257,7 @@ class base extends \table_sql {
 
         // Also filters out users according to set activitygroupmode & current activitygroup!
         $users = $this->publication->get_users();
-        list($sqluserids, $userparams) = $DB->get_in_or_equal($users, SQL_PARAMS_NAMED, 'user');
+        [$sqluserids, $userparams] = $DB->get_in_or_equal($users, SQL_PARAMS_NAMED, 'user');
         $params = $params + $userparams + ['publication' => $this->cm->instance];
 
         $having = '';
@@ -290,12 +299,13 @@ class base extends \table_sql {
         } else {
             $this->set_count_sql(
                 "SELECT
-    COUNT(a.uid)
-FROM
-    (SELECT u.id AS uid, MAX(files.timecreated) AS timemodified FROM $from WHERE $where GROUP BY u.id) a WHERE a.timemodified IS NULL",
-                $params);
+                COUNT(a.uid)
+                FROM
+                (SELECT u.id AS uid, MAX(files.timecreated) AS timemodified
+                FROM $from WHERE $where GROUP BY u.id) a WHERE a.timemodified IS NULL",
+                $params
+            );
         }
-
     }
 
     /**
@@ -307,10 +317,10 @@ FROM
      * @param string $fields fields to fetch (SQL snippet)
      * @param string $from from where to fetch (SQL snippet)
      * @param string $where where conditions for SQL query (SQL snippet)
-     * @param array $params (optional) params for query
+     * @param null|array $params (optional) params for query
      * @param string $groupby (optional) groupby clause (SQL snippet)
      */
-    public function set_sql($fields, $from, $where, array $params = null, $groupby = '') {
+    public function set_sql($fields, $from, $where, null|array $params = null, $groupby = '') {
         parent::set_sql($fields, $from, $where, $params);
         $this->sql->groupby = $groupby;
     }
@@ -330,11 +340,14 @@ FROM
                 $this->countparams = $this->sql->params;
             }
             $grandtotal = $DB->count_records_sql($this->countsql, $this->countparams);
-            if ($useinitialsbar && !$this->is_downloading() && empty($this->get_initial_first()) && empty($this->get_initial_last())) {
+            if (
+                $useinitialsbar && !$this->is_downloading() &&
+                    empty($this->get_initial_first()) && empty($this->get_initial_last())
+            ) {
                 $this->initialbars($grandtotal > $pagesize);
             }
 
-            list($wsql, $wparams) = $this->get_sql_where();
+            [$wsql, $wparams] = $this->get_sql_where();
             if ($wsql) {
                 if (strrpos($this->countsql, ') a') == (strlen($this->countsql) - 3)) {
                     $this->countsql = substr($this->countsql, 0, -3) .  ' AND ' . $wsql . ') a';
@@ -444,6 +457,11 @@ FROM
         }
     }
 
+    /**
+     * Returns the amount of files displayed in this table
+     *
+     * @return int
+     */
     public function get_totalfilescount() {
         return $this->totalfilescount;
     }
@@ -528,8 +546,13 @@ FROM
         if ($this->is_downloading()) {
             return '';
         } else {
-            return \html_writer::checkbox('selecteduser[' . $values->id . ']', 'selected', false, null,
-                    ['class' => 'userselection']);
+            return \html_writer::checkbox(
+                'selecteduser[' . $values->id . ']',
+                'selected',
+                false,
+                null,
+                ['class' => 'userselection']
+            );
         }
     }
 
@@ -549,8 +572,10 @@ FROM
 
         $extension = $this->publication->user_extensionduedate($values->id);
         if ($extension) {
-            if ((has_capability('mod/publication:grantextension', $this->context) ||
-                    has_capability('mod/publication:approve', $this->context)) && $this->allfilespage) {
+            if (
+                (has_capability('mod/publication:grantextension', $this->context) ||
+                    has_capability('mod/publication:approve', $this->context)) && $this->allfilespage
+            ) {
                 $extensiontxt = \html_writer::empty_tag('br') . "\n" .
                         get_string('extensionto', 'publication') . ': ' . userdate($extension);
             } else {
@@ -563,7 +588,6 @@ FROM
         if ($this->is_downloading()) {
             return strip_tags(parent::col_fullname($values) . $extensiontxt);
         } else {
-
             return  $OUTPUT->user_picture($values) .  parent::col_fullname($values) . $extensiontxt;
         }
     }
@@ -625,14 +649,16 @@ FROM
     public function col_timemodified($values) {
         global $OUTPUT;
 
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
 
         $filetable = new \html_table();
         $filetable->attributes = ['class' => 'filetable'];
 
         foreach ($files as $file) {
-            if (has_capability('mod/publication:approve', $this->context)
-                    || $this->publication->has_filepermission($file->get_id())) {
+            if (
+                has_capability('mod/publication:approve', $this->context)
+                    || $this->publication->has_filepermission($file->get_id())
+            ) {
                 $filerow = [];
                 $filerow[] = $OUTPUT->pix_icon(file_file_icon($file), get_mimetype_description($file));
 
@@ -652,19 +678,26 @@ FROM
             $lastmodified = \html_writer::span(userdate($values->timemodified), "timemodified");
         }
 
-        // TODO: download without tags?
         return $lastmodified;
     }
 
+    /**
+     * This function is called for each data row to allow processing of the files from the submission
+     *
+     * @param mixed $values
+     * @return string
+     */
     public function col_files($values) {
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
         global $OUTPUT;
         $filetable = new \html_table();
         $filetable->attributes = ['class' => 'filetable'];
 
         foreach ($files as $file) {
-            if ((has_capability('mod/publication:approve', $this->context))
-                || $this->publication->has_filepermission($file->get_id())) {
+            if (
+                (has_capability('mod/publication:approve', $this->context))
+                || $this->publication->has_filepermission($file->get_id())
+            ) {
                 $filerow = [];
                 $filerow[] = $OUTPUT->pix_icon(file_file_icon($file), get_mimetype_description($file));
 
@@ -679,12 +712,12 @@ FROM
         if ($this->totalfiles === null) {
             $this->totalfiles = 0;
         }
-        $lastmodified = '';
+        $files = '';
         if (count($filetable->data) > 0) {
-            $lastmodified = \html_writer::table($filetable);
+            $files = \html_writer::table($filetable);
             $this->totalfiles += count($filetable->data);
         }
-        return $lastmodified;
+        return $files;
     }
 
     /**
@@ -695,14 +728,16 @@ FROM
      * @return string Return user time of submission.
      */
     public function col_studentapproval($values) {
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
 
         $table = new \html_table();
         $table->attributes = ['class' => 'statustable'];
 
         foreach ($files as $file) {
-            if (has_capability('mod/publication:approve', $this->context)
-                    || $this->publication->has_filepermission($file->get_id())) {
+            if (
+                has_capability('mod/publication:approve', $this->context)
+                    || $this->publication->has_filepermission($file->get_id())
+            ) {
                 switch ($this->publication->student_approval($file)) {
                     case 1:
                         $symbol = $this->valid;
@@ -734,18 +769,18 @@ FROM
      */
     public function col_teacherapproval($values) {
 
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
 
         $table = new \html_table();
         $table->attributes = ['class' => 'permissionstable'];
 
         foreach ($files as $file) {
-            if ($this->publication->has_filepermission($file->get_id())
-                    || has_capability('mod/publication:approve', $this->context)) {
-
+            if (
+                $this->publication->has_filepermission($file->get_id())
+                    || has_capability('mod/publication:approve', $this->context)
+            ) {
                 $checked = $this->publication->teacher_approval($file);
                 // Null if none found, DB-entry otherwise!
-                // TODO change that conversions and queue the real values! Everywhere!
                 $checked = ($checked === false || $checked === null) ? "" : $checked;
 
                 $sel = \html_writer::select($this->options, 'files[' . $file->get_id() . ']', (string)$checked);
@@ -768,7 +803,7 @@ FROM
      * @return string Return user time of submission.
      */
     public function col_visibleforstudents($values) {
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
 
         $table = new \html_table();
         $table->attributes = ['class' => 'statustable'];
@@ -781,7 +816,6 @@ FROM
             }
         }
 
-        // TODO: download without tags?
         if (count($table->data) > 0) {
             return \html_writer::table($table);
         } else {
@@ -789,51 +823,37 @@ FROM
         }
     }
 
+    /**
+     * This function is called for each data row to allow processing of the
+     * file publication approval status.
+     *
+     * @param mixed $values
+     * @return string
+     */
     public function col_publicationstatus($values) {
 
-        list(, $files, ) = $this->get_files($values->id);
+        [, $files, ] = $this->get_files($values->id);
 
         $table = new \html_table();
         $table->attributes = ['class' => 'statustable'];
 
         foreach ($files as $file) {
             $row = [];
-            // studentapproval!
-            /*
-            if (!($this instanceof \mod_publication\local\allfilestable\upload)) {
-                if (has_capability('mod/publication:approve', $this->context)
-                    || $this->publication->has_filepermission($file->get_id())) {
-                    switch ($this->publication->student_approval($file)) {
-                        case 2:
-                            $symbol = $this->valid;
-                            break;
-                        case 1:
-                            $symbol = $this->invalid;
-                            break;
-                        default:
-                            $symbol = $this->questionmark;
-                    }
-                    $this->add_details_tooltip($symbol, $file);
-                    $row[] = $symbol;
 
-                }
-            }
-            */
+            // Teacher approval!
 
-            // teacherapproval!
-
-            if ($this->obtainteacherapproval && ($this->publication->has_filepermission($file->get_id())
-                || has_capability('mod/publication:approve', $this->context))) {
-
+            if (
+                $this->obtainteacherapproval && ($this->publication->has_filepermission($file->get_id())
+                || has_capability('mod/publication:approve', $this->context))
+            ) {
                 $checked = $this->publication->teacher_approval($file);
                 // Null if none found, DB-entry otherwise!
-                // TODO change that conversions and queue the real values! Everywhere!
                 $checked = ($checked === false || $checked === null) ? "" : $checked;
 
                 $sel = \html_writer::select($this->options, 'files[' . $file->get_id() . ']', (string)$checked);
                 $row[] = $sel;
             }
-            // visibleforstudents
+            // Visible for students.
 
             if ($this->publication->has_filepermission($file->get_id())) {
                 $row[] = $this->studvisibleyes;
@@ -843,7 +863,6 @@ FROM
             $table->data[] = $row;
         }
 
-        // TODO: download without tags?
         if (count($table->data) > 0) {
             return \html_writer::table($table);
         } else {
@@ -884,6 +903,14 @@ FROM
         return $values->$colname;
     }
 
+    /**
+     * Returns the rendered HTML for the icon
+     *
+     * @param string $fontawesomeicon
+     * @param string $bootsrapcolor
+     * @param string $title
+     * @return string Rendered HTML for the icon
+     */
     public static function approval_icon($fontawesomeicon, $bootsrapcolor, $title) {
         global $OUTPUT;
         $templatecontext = [
@@ -894,6 +921,12 @@ FROM
         return $OUTPUT->render_from_template('mod_publication/approval_icon_fontawesome', $templatecontext);
     }
 
+    /**
+     * Returns the unique id for this table
+     *
+     * @param int|string $instanceid
+     * @return string
+     */
     public static function get_table_uniqueid($instanceid) {
         return 'mod-publication-allfiles-' . $instanceid;
     }

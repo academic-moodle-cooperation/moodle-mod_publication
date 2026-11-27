@@ -29,7 +29,7 @@ require_once($CFG->dirroot . '/mod/publication/locallib.php');
 require_once(__DIR__ . '/overrides_form.php');
 
 $id = required_param('id', PARAM_INT); // Course Module ID.
-$overrideid = required_param('overrideid',  PARAM_INT);
+$overrideid = required_param('overrideid', PARAM_INT);
 
 $url = new moodle_url('/mod/publication/overrides_edit.php', ['id' => $id, 'overrideid' => $overrideid]);
 $cm = get_coursemodule_from_id('publication', $id, 0, false, MUST_EXIST);
@@ -51,8 +51,8 @@ $overridesform = new publication_overrides_form($PAGE->url, ['publication' => $p
 $eventparams = [
     'context' => $context,
     'other' => [
-        'publication' => $publication->get_instance()->id
-    ]
+        'publication' => $publication->get_instance()->id,
+    ],
 ];
 
 if ($overridesform->is_cancelled()) {
@@ -103,7 +103,8 @@ $activityheader = $PAGE->activityheader;
 $activityheader->set_attrs([
     'description' => '',
     'hidecompletion' => true,
-    'title' => $activityheader->is_title_allowed() ? format_string($publication->get_instance()->name, true, ['context' => $context]) : ""
+    'title' => $activityheader->is_title_allowed() ?
+        format_string($publication->get_instance()->name, true, ['context' => $context]) : "",
 ]);
 
 echo $OUTPUT->header();
